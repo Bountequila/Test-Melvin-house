@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mad Melvin's House Registry</title>
+  <style>
+    :root {
+      --bg1: #120f1c;
+      --bg2: #1d1630;
+      --panel: rgba(24, 18, 42, 0.88);
+      --panel-2: rgba(45, 31, 73, 0.82);
+      --text: #f4ecd2;
+      --muted: #cbbf9a;
+      --glow: #a97cff;
+      --glow2: #ffd36e;
+      --danger: #ff8aa8;
+      --success: #97f0a8;
+      --border: rgba(218, 193, 255, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Georgia", "Times New Roman", serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 20%, rgba(255, 211, 110, 0.12), transparent 18%),
+        radial-gradient(circle at 85% 15%, rgba(169, 124, 255, 0.14), transparent 20%),
+        radial-gradient(circle at 60% 80%, rgba(131, 212, 255, 0.08), transparent 18%),
+        linear-gradient(160deg, var(--bg1), var(--bg2));
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.08;
+      background-image:
+        repeating-linear-gradient(
+          0deg,
+          rgba(255,255,255,0.07) 0px,
+          rgba(255,255,255,0.07) 1px,
+          transparent 1px,
+          transparent 5px
+        );
+      mix-blend-mode: screen;
+    }
+
+    .container {
+      width: min(980px, calc(100% - 2rem));
+      margin: 2rem auto 4rem;
+    }
+
+    .banner {
+      background: linear-gradient(135deg, rgba(58, 34, 90, 0.9), rgba(27, 21, 49, 0.95));
+      border: 2px solid var(--border);
+      border-radius: 24px;
+      padding: 1.4rem 1.4rem 1.2rem;
+      box-shadow: 0 0 30px rgba(169, 124, 255, 0.18);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .banner::after {
+      content: "⚗ ✦ ☾ ✧ 🗝 ✶ ☕ ✹";
+      position: absolute;
+      right: 1rem;
+      top: 0.8rem;
+      opacity: 0.2;
+      letter-spacing: 0.35rem;
+      font-size: 1.2rem;
+      white-space: nowrap;
+    }
+
+    h1 {
+      margin: 0 0 0.4rem;
+      font-size: clamp(2rem, 4vw, 3.3rem);
+      line-height: 1.05;
+      color: #fff4cc;
+      text-shadow: 0 0 12px rgba(255, 211, 110, 0.2);
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      max-width: 52rem;
+      line-height: 1.5;
+      font-size: 1.02rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    @media (max-width: 800px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 1.1rem;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+      backdrop-filter: blur(8px);
+    }
+
+    .card h2 {
+      margin-top: 0;
+      font-size: 1.2rem;
+      color: #ffe59c;
+    }
+
+    .status {
+      display: inline-block;
+      padding: 0.35rem 0.7rem;
+      border-radius: 999px;
+      margin-bottom: 0.8rem;
+      font-size: 0.88rem;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.06);
+      color: #f7efc7;
+    }
+
+    .note {
+      background: var(--panel-2);
+      border-left: 4px solid var(--glow2);
+      padding: 0.85rem 0.95rem;
+      border-radius: 14px;
+      line-height: 1.55;
+      color: #f8f1d9;
+      margin-top: 0.8rem;
+    }
+
+    .clue-box {
+      min-height: 230px;
+    }
+
+    .clue-title {
+      font-size: 1.15rem;
+      color: #fff1bb;
+      margin: 0.25rem 0 0.6rem;
+    }
+
+    .clue-body {
+      color: #f1e7c6;
+      line-height: 1.7;
+      font-size: 1.02rem;
+    }
+
+    .small {
+      font-size: 0.92rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .found-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.9rem;
+    }
+
+    .chip {
+      padding: 0.42rem 0.7rem;
+      border-radius: 999px;
+      background: rgba(169, 124, 255, 0.14);
+      border: 1px solid rgba(169, 124, 255, 0.33);
+      color: #f2e9ff;
+      font-size: 0.9rem;
+    }
+
+    .progress-shell {
+      margin-top: 1rem;
+      padding: 0.9rem;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .progress-topline {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      align-items: center;
+      margin-bottom: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    .progress-topline strong {
+      color: #fff1bb;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 16px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(12, 9, 22, 0.75);
+      border: 1px solid rgba(255,255,255,0.08);
+      box-shadow: inset 0 0 8px rgba(0,0,0,0.4);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #7b50ff, #ffd36e);
+      box-shadow: 0 0 18px rgba(255, 211, 110, 0.24);
+      transition: width 0.35s ease;
+    }
+
+    .progress-caption {
+      margin-top: 0.6rem;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.45;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      margin-top: 0.5rem;
+      padding: 0.9rem 1rem;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.15);
+      background: rgba(10, 8, 20, 0.55);
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--glow2);
+      box-shadow: 0 0 0 3px rgba(255, 211, 110, 0.12);
+    }
+
+    button {
+      margin-top: 0.7rem;
+      padding: 0.85rem 1rem;
+      border: 0;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #7b50ff, #d38cff);
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 1rem;
+      box-shadow: 0 10px 20px rgba(123, 80, 255, 0.28);
+    }
+
+    button:hover {
+      filter: brightness(1.08);
+    }
+
+    .result {
+      margin-top: 0.9rem;
+      padding: 0.85rem 0.95rem;
+      border-radius: 14px;
+      line-height: 1.55;
+      display: none;
+    }
+
+    .result.success {
+      display: block;
+      background: rgba(70, 140, 74, 0.18);
+      border: 1px solid rgba(151, 240, 168, 0.4);
+      color: #d9ffe1;
+    }
+
+    .result.fail {
+      display: block;
+      background: rgba(120, 34, 63, 0.18);
+      border: 1px solid rgba(255, 138, 168, 0.35);
+      color: #ffd8e4;
+    }
+
+    .footer-whimsy {
+      text-align: center;
+      margin-top: 1.3rem;
+      color: rgba(244, 236, 210, 0.62);
+      font-size: 0.9rem;
+      letter-spacing: 0.04rem;
+    }
+
+    .glyphs {
+      font-size: 1.2rem;
+      letter-spacing: 0.25rem;
+      opacity: 0.8;
+    }
+
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      margin: 1rem 0;
+    }
+
+    .archive-entry {
+      padding: 0.7rem 0.85rem;
+      background: rgba(255,255,255,0.04);
+      border: 1px dashed rgba(255,255,255,0.12);
+      border-radius: 14px;
+      margin-top: 0.7rem;
+    }
+
+    .archive-entry strong {
+      color: #ffe59c;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="banner">
+      <h1>Mad Melvin’s House Registry & Domestic Dimensional Services</h1>
+      <p class="subtitle">
+        Property record 7B-Impossible. Occupant: <strong>Melvin, Archmage of Unhelpful Storage</strong>.
+        Current emergency: wizard misplaced somewhere inside his own house again.
+        Last audible report: “I should not have alphabetized the doors.”
+      </p>
+    </section>
+
+    <div class="grid">
+      <section class="card clue-box">
+        <div class="status" id="statusLabel">Awaiting enchanted object scan</div>
+        <h2>House Reading</h2>
+        <div id="clueContent">
+          <p class="clue-title">No artifact detected</p>
+          <div class="clue-body">
+            Tap an enchanted household object to this device. The house is threaded with pocket rooms,
+            folded staircases, apologetic teacups, and at least one corridor that only exists when insulted.
+          </div>
+          <div class="note">
+            Melvin is believed to be trapped in his extra-dimensional cupboard. To free him, find the
+            scattered clues hidden among his belongings and determine the correct cupboard phrase.
+          </div>
+        </div>
+
+        <div class="progress-shell">
+          <div class="progress-topline">
+            <strong id="progressCount">House survey progress: 0 / 7 objects examined</strong>
+            <span class="small" id="progressPercent">0%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <div class="progress-caption" id="progressCaption">
+            The house remains coy. No meaningful domestic magic has been catalogued yet.
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <p class="small">
+          Recovered scan records:
+        </p>
+        <div id="foundList" class="found-list">
+          <span class="chip">none yet</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Cupboard Unlock Procedure</h2>
+        <p class="small">
+          Enter the final phrase to open Melvin’s extra-dimensional cupboard.
+          The clues suggest <strong>where he is</strong> and <strong>what words calm the lock</strong>.
+        </p>
+
+        <label for="answerInput" class="small">Cupboard phrase</label>
+        <input type="text" id="answerInput" placeholder="e.g. THE TEAPOT KNOWS" />
+        <button id="checkButton">Attempt Unlock</button>
+
+        <div id="resultBox" class="result"></div>
+
+        <div class="archive-entry">
+          <strong>Registry note:</strong>
+          The cupboard dislikes shouting, deceit, and anyone carrying wet boots.
+        </div>
+        <div class="archive-entry">
+          <strong>Additional note:</strong>
+          If the house begins humming in B flat, do not follow the wallpaper.
+        </div>
+      </section>
+    </div>
+
+    <section class="card" style="margin-top:1rem;">
+      <h2>Known Household Oddities</h2>
+      <p class="small">
+        Melvin’s home does not obey architecture so much as it negotiates with it.
+        The following objects have a history of storing magical residue: umbrella stand, portrait frame,
+        left boot, teapot, stuffed owl, side table, brass key bowl.
+      </p>
+      <div class="note">
+        Practical DM tip: put NFC tags on real props or paper labels for those objects.
+        Each scan can correspond to one clue. Players will feel like they’re consulting the house itself.
+      </div>
+    </section>
+
+    <div class="footer-whimsy">
+      <div class="glyphs">☾ ✶ 🗝 ✦ ☕ ✧ 🪞 ✶ 📚</div>
+      Registry maintained reluctantly by the Society for Arcane Domestic Recovery
+    </div>
+  </div>
+
+  <script>
+    const clues = {
+      teapot: {
+        title: "Teapot Reading: Boiling With Residual Divination",
+        body: `
+          The teapot rattles, vents lavender steam, and displays a message in condensation:
+          <em>“He passed through the room that folds when water sings.”</em><br><br>
+          Scratched onto the underside is a note in Melvin’s handwriting:
+          <strong>“First word for cupboard: TEA”</strong>.<br><br>
+          The ceramic lid briefly whispers: “Not the kitchen. The other kitchen.”
+        `
+      },
+      umbrella: {
+        title: "Umbrella Stand Report: Rain From Elsewhere",
+        body: `
+          Three umbrellas are dry. One is dripping seawater and leaves tiny stars on the floorboards.
+          A brass plaque on the stand reads:
+          <em>“Guests for the parlor. Storms for the vestibule. Wizards for the nook behind the wallpaper.”</em><br><br>
+          Wedged between the canes is a curled receipt:
+          <strong>“Second word for cupboard: CUP”</strong>.
+        `
+      },
+      portrait: {
+        title: "Portrait Frame Analysis: Mildly Judgmental Ancestor Active",
+        body: `
+          The portrait’s eyes follow you, then roll dramatically toward the ceiling.
+          The painted ancestor mutters:
+          <em>“He went chasing the staircase that only appears after tea, muttering about a cupboard with improved acoustics.”</em><br><br>
+          Written in gilt dust along the frame:
+          <strong>“Third word for cupboard: BOARD”</strong>.<br><br>
+          The portrait adds: “Tell him the astral marmalade was a bad idea.”
+        `
+      },
+      boots: {
+        title: "Left Boot Survey: Spatial Mud Present",
+        body: `
+          The left boot contains ordinary mud, one acorn, and a folded square of impossible graph paper.
+          The paper shows a route:
+          <em>foyer → parlor → not-parlor → narrow pantry → singing stair → cupboard exterior</em>.<br><br>
+          A note at the bottom reads:
+          <strong>“He is near the folded pantry corridor.”</strong>
+        `
+      },
+      owl: {
+        title: "Stuffed Owl Inspection: Not Entirely Stuffed",
+        body: `
+          The owl rotates its head one click too far and coughs up a bead labeled <em>HUSH</em>.
+          Tucked in its stitching:
+          <em>“The lock yields more readily to calm domestic truths than to grand wizard passwords.”</em><br><br>
+          Beneath one wing: <strong>“Do not yell the phrase.”</strong>
+        `
+      },
+      keybowl: {
+        title: "Brass Key Bowl Resonance: Entryways Arguing",
+        body: `
+          Most of the keys are normal, which in this house is suspicious.
+          One tiny silver key vibrates toward a wall that contains no visible door.
+          The bowl rings out a tiny phrase:
+          <em>“The cupboard sits where the pantry used to think it was.”</em><br><br>
+          Conclusion: the cupboard is hidden in a shifted domestic space, not a grand vault.
+        `
+      },
+      sidetable: {
+        title: "Side Table Inspection: Overburdened With Notes",
+        body: `
+          Inside the drawer are thirteen teaspoons, two moonsnails, and an apology addressed to “the geometry.”
+          One card reads:
+          <em>“If lost in the house, leave clues in ordinary objects. Nobody suspects the teapot. Again.”</em><br><br>
+          Additional notation: <strong>assemble the three cupboard words in a sensible domestic order</strong>.
+        `
+      }
+    };
+
+    const totalObjects = Object.keys(clues).length;
+
+    const params = new URLSearchParams(window.location.search);
+    const tag = params.get("tag");
+
+    const clueContent = document.getElementById("clueContent");
+    const foundList = document.getElementById("foundList");
+    const statusLabel = document.getElementById("statusLabel");
+    const answerInput = document.getElementById("answerInput");
+    const checkButton = document.getElementById("checkButton");
+    const resultBox = document.getElementById("resultBox");
+    const progressCount = document.getElementById("progressCount");
+    const progressPercent = document.getElementById("progressPercent");
+    const progressFill = document.getElementById("progressFill");
+    const progressCaption = document.getElementById("progressCaption");
+
+    function getFoundTags() {
+      try {
+        return JSON.parse(localStorage.getItem("melvinFoundTags")) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveFoundTags(tags) {
+      localStorage.setItem("melvinFoundTags", JSON.stringify(tags));
+    }
+
+    function addFoundTag(tagName) {
+      if (!clues[tagName]) return;
+
+      const found = getFoundTags();
+      if (!found.includes(tagName)) {
+        found.push(tagName);
+        saveFoundTags(found);
+      }
+    }
+
+    function renderFoundTags() {
+      const found = getFoundTags().filter(tag => clues[tag]);
+      foundList.innerHTML = "";
+
+      if (!found.length) {
+        foundList.innerHTML = `<span class="chip">none yet</span>`;
+        return;
+      }
+
+      found.forEach(t => {
+        const span = document.createElement("span");
+        span.className = "chip";
+        span.textContent = t;
+        foundList.appendChild(span);
+      });
+    }
+
+    function getProgressMessage(count, total) {
+      if (count === 0) {
+        return "The house remains coy. No meaningful domestic magic has been catalogued yet.";
+      }
+      if (count < total / 2) {
+        return "Small progress. The wallpaper is beginning to respect your investigation.";
+      }
+      if (count < total) {
+        return "Good progress. Melvin’s household nonsense is starting to form a pattern.";
+      }
+      return "Full survey complete. Every suspicious domestic object worth trusting has now been examined.";
+    }
+
+    function renderProgress() {
+      const found = getFoundTags().filter(tag => clues[tag]);
+      const count = found.length;
+      const percent = Math.round((count / totalObjects) * 100);
+
+      progressCount.textContent = `House survey progress: ${count} / ${totalObjects} objects examined`;
+      progressPercent.textContent = `${percent}%`;
+      progressFill.style.width = `${percent}%`;
+      progressCaption.textContent = getProgressMessage(count, totalObjects);
+    }
+
+    function renderClue(currentTag) {
+      if (!currentTag || !clues[currentTag]) {
+        statusLabel.textContent = "Awaiting enchanted object scan";
+        return;
+      }
+
+      const clue = clues[currentTag];
+      addFoundTag(currentTag);
+
+      statusLabel.textContent = `Artifact scanned: ${currentTag}`;
+      clueContent.innerHTML = `
+        <p class="clue-title">${clue.title}</p>
+        <div class="clue-body">${clue.body}</div>
+      `;
+    }
+
+    function normalizeAnswer(text) {
+      return text
+        .trim()
+        .toUpperCase()
+        .replace(/[^A-Z\s]/g, "")
+        .replace(/\s+/g, " ");
+    }
+
+    checkButton.addEventListener("click", () => {
+      const answer = normalizeAnswer(answerInput.value);
+
+      const validAnswers = [
+        "TEA CUP BOARD",
+        "TEACUPBOARD",
+        "TEA CUPBOARD"
+      ];
+
+      if (validAnswers.includes(answer)) {
+        resultBox.className = "result success";
+        resultBox.innerHTML = `
+          <strong>Unlock successful.</strong><br><br>
+          The air folds like linen. A narrow painted door appears between two shelves that absolutely were not touching a moment ago.
+          The cupboard swings open onto a cozy impossible room lit by six floating candles and one irritated turnip lantern.<br><br>
+          Melvin looks up from inside a nest of blankets, maps, and biscuit tins.<br><br>
+          <em>“Splendid,”</em> he says. <em>“I had nearly solved my own rescue.”</em>
+        `;
+      } else {
+        resultBox.className = "result fail";
+        resultBox.innerHTML = `
+          <strong>The cupboard remains shut.</strong><br><br>
+          From somewhere in the walls, a voice says,
+          <em>“Incorrect domestic calibration.”</em><br><br>
+          Perhaps the answer is built from the three hidden cupboard words found on scanned objects.
+        `;
+      }
+    });
+
+    renderClue(tag);
+    renderFoundTags();
+    renderProgress();
+  </script>
+</body>
+</html>
